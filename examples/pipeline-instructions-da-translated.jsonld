@@ -1,0 +1,50 @@
+{
+  "@context": "https://sourcelume.apache.org/context/0.0.1/sourcelume.jsonld",
+  "id": "https://sourcelume.apache.org/records/examples/pipeline-instructions-da-translated",
+  "type": "ProvenanceRecord",
+  "identifier": "https://example.org/datasets/instructions-da-translated",
+  "name": "Example Danish Instructions, machine-translated",
+  "version": "1",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "creator": [
+    {
+      "type": "schema:Organization",
+      "name": "Example Data Lab",
+      "id": "https://example.org/",
+      "role": "curator"
+    }
+  ],
+  "created": "2026-11-01T00:00:00Z",
+  "added": "2026-09-01T00:00:00Z",
+  "contentCreated": "2026-08-15T00:00:00Z",
+  "origin": "Illustrative example. An English instruction dataset translated into Danish by a translation model, then reviewed by people who rejected translations that changed the meaning.",
+  "inLanguage": [
+    "da"
+  ],
+  "sourceType": [
+    "synthetic"
+  ],
+  "wasDerivedFrom": [
+    "https://example.org/datasets/english-instructions"
+  ],
+  "custodyChain": [
+    {
+      "agent": "https://example.org/models/translation-model-1",
+      "action": "machine-translated-english-instructions-to-danish",
+      "activity": "translated",
+      "startTime": "2026-08-15T00:00:00Z"
+    },
+    {
+      "agent": "https://example.org/",
+      "action": "rejected-translations-that-changed-the-meaning",
+      "activity": "filtered",
+      "startTime": "2026-08-25T00:00:00Z"
+    },
+    {
+      "agent": "https://example.org/",
+      "action": "published-danish-instructions-v1",
+      "activity": "published",
+      "startTime": "2026-09-01T00:00:00Z"
+    }
+  ]
+}

@@ -19,6 +19,11 @@ Croissant itself borrows from schema.org.
 | `distribution` | `cr:distribution` (on `cr:Dataset`) | Partial overlap: Sourcelume entries carry only `contentUrl` and `sha256` — which files the claim covers — while a Croissant `FileObject` also carries `encodingFormat`, `contentSize`, `containedIn`, and joins `recordSet` data. |
 | `distribution[].contentUrl` | `sc:contentUrl` | Direct match — where the file is fetched. |
 | `distribution[].sha256` | `sc:sha256` | Direct match — the file's SHA-256 checksum. Croissant also defines `cr:md5`; Sourcelume deliberately offers only `sha256`. |
+| `inLanguage` | `sc:inLanguage` (on `sc:Dataset`) | Direct match — the language(s) of the dataset's content. Sourcelume requires BCP 47 tags in a list. |
+| `wasDerivedFrom` | `prov:wasDerivedFrom` | Direct match. Croissant uses PROV-O as an external vocabulary for dataset-, resource- and field-level provenance; Sourcelume uses it at dataset level only. |
+| `custodyChain[].activity` | `prov:wasGeneratedBy` → `prov:Activity` with a `prov:label` | Partial: Croissant describes a generating activity by a free label; Sourcelume adds a closed list of step kinds next to the free-text `action`. |
+| `sourceType` | *(no direct equivalent)* | Croissant describes file formats (`encodingFormat`), not where the content was taken from. |
+| `complianceMeasures` | *(no direct equivalent)* | Croissant's data use conditions describe terms of use, not measures applied during collection. |
 | `origin` | *(no direct equivalent)* | Croissant doesn't model a provenance narrative; stays Sourcelume-specific. |
 | `custodyChain` | *(no direct equivalent)* | Custody-chain modeling is Sourcelume's core addition over Croissant. |
 

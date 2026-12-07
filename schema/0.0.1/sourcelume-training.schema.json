@@ -107,6 +107,16 @@
             "minimum": 0,
             "maximum": 1,
             "description": "Optional. Fraction of the phase's training tokens that came from this dataset, between 0 and 1."
+          },
+          "inLanguage": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Optional. The language slice drawn from the dataset, as BCP 47 language tags, when only some of a multilingual dataset's languages were used. `tokens` and `share` then refer to that slice. Omit when the whole dataset was used.",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+            }
           }
         },
         "additionalProperties": true
