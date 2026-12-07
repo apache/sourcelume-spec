@@ -25,6 +25,29 @@ described in `VERSIONING.md`.
 
 ### Added
 
+- Optional `inLanguage` on `ProvenanceRecord`: the natural languages of the dataset's content as
+  BCP 47 tags, mapped to `schema:inLanguage` as in Croissant. Optional `inLanguage` on
+  `trainingData` entries names the language slice a model drew from a multilingual dataset.
+- Optional `wasDerivedFrom` on `ProvenanceRecord`: the datasets a dataset was made from (filtered,
+  translated, generated from, transcribed), by IRI, mapped to `prov:wasDerivedFrom`. Which data went
+  in; who did the work stays in `custodyChain`.
+- Optional `activity` on `custodyChain` entries: the kind of step from a closed list (`collected`,
+  `extracted`, `transcribed`, `translated`, `generated`, `annotated`, `filtered`, `deduplicated`,
+  `decontaminated`, `anonymized`, `converted`, `aggregated`, `tokenized`, `transferred`,
+  `published`, `other`). `action` stays required free text.
+- Optional `sourceType` on `ProvenanceRecord`: where the content was taken from (`web`, `document`,
+  `audio`, `video`, `code`, `synthetic`, `human-authored`, `other`).
+- Optional `complianceMeasures` on `ProvenanceRecord`: measures the producer states were applied
+  (`robots-txt`, `tdm-opt-out`, `opt-out-registry`, `blocklist`, `pii-masked`, `pii-removed`,
+  `other`), each with an optional `reference` IRI and `note`. A claim, not a compliance verdict.
+- SHACL shapes for custody events (`activity`) and compliance measures.
+- Illustrative example set for a multilingual pipeline (`pipeline-*.jsonld`): a web crawl, a
+  filtered and decontaminated subset derived from it, a translated instruction set, and a training
+  record drawing a language slice.
+- Non-normative guide `notes/modelling-data-pipelines.md`.
+
+All additions are optional; records that validated before still validate.
+
 - Optional `id` on `creator` entries (both record types): an IRI or DID identifying the
   party itself, so an attestation can match a signer to the party asserting the record. Maps to
   `@id` in the existing context — no new terms.

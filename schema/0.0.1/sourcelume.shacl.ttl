@@ -3,6 +3,7 @@
 @prefix dct: <http://purl.org/dc/terms/> .
 @prefix schema: <https://schema.org/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
 
 sl:ProvenanceRecordShape
     a sh:NodeShape ;
@@ -92,10 +93,95 @@ sl:ProvenanceRecordShape
         sh:path sl:custodyChain ;
         sh:minCount 1 ;
         sh:nodeKind sh:BlankNodeOrIRI ;
+        sh:node sl:CustodyEventShape ;
     ] ;
     sh:property [
         sh:path schema:distribution ;
         sh:node sl:DistributionEntryShape ;
+    ] ;
+    sh:property [
+        sh:path schema:inLanguage ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$" ;
+    ] ;
+    sh:property [
+        sh:path prov:wasDerivedFrom ;
+        sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+        sh:path sl:sourceType ;
+        sh:datatype xsd:string ;
+        sh:in (
+            "web"
+            "document"
+            "audio"
+            "video"
+            "code"
+            "synthetic"
+            "human-authored"
+            "other"
+        ) ;
+    ] ;
+    sh:property [
+        sh:path sl:complianceMeasures ;
+        sh:nodeKind sh:BlankNodeOrIRI ;
+        sh:node sl:ComplianceMeasureShape ;
+    ] .
+
+# Only the optional activity is constrained here; agent, action and startTime are enforced by the
+# JSON Schema.
+sl:CustodyEventShape
+    a sh:NodeShape ;
+    sh:property [
+        sh:path sl:activity ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:in (
+            "collected"
+            "extracted"
+            "transcribed"
+            "translated"
+            "generated"
+            "annotated"
+            "filtered"
+            "deduplicated"
+            "decontaminated"
+            "anonymized"
+            "converted"
+            "aggregated"
+            "tokenized"
+            "transferred"
+            "published"
+            "other"
+        ) ;
+    ] .
+
+sl:ComplianceMeasureShape
+    a sh:NodeShape ;
+    sh:property [
+        sh:path sl:measure ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:in (
+            "robots-txt"
+            "tdm-opt-out"
+            "opt-out-registry"
+            "blocklist"
+            "pii-masked"
+            "pii-removed"
+            "other"
+        ) ;
+    ] ;
+    sh:property [
+        sh:path dct:references ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+        sh:path sl:note ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
     ] .
 
 sl:TrainingProvenanceRecordShape
@@ -202,6 +288,11 @@ sl:TrainingDataEntryShape
         sh:datatype xsd:double ;
         sh:minInclusive 0 ;
         sh:maxInclusive 1 ;
+    ] ;
+    sh:property [
+        sh:path schema:inLanguage ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$" ;
     ] .
 
 sl:DistributionEntryShape

@@ -1,0 +1,59 @@
+{
+  "@context": "https://sourcelume.apache.org/context/0.0.1/sourcelume.jsonld",
+  "id": "https://sourcelume.apache.org/records/examples/pipeline-nordic-web-crawl-da-filtered",
+  "type": "ProvenanceRecord",
+  "identifier": "https://example.org/datasets/nordic-web-crawl-da-filtered",
+  "name": "Example Nordic Web Crawl, Danish, quality-filtered",
+  "version": "2026-06",
+  "license": "https://opendatacommons.org/licenses/by/1-0/",
+  "licenseCategory": "open-data",
+  "licenseNote": "ODC-By covers the compilation. The underlying web documents keep their own terms.",
+  "creator": [
+    {
+      "type": "schema:Organization",
+      "name": "Example Data Lab",
+      "id": "https://example.org/",
+      "role": "curator"
+    }
+  ],
+  "created": "2026-11-01T00:00:00Z",
+  "added": "2026-08-01T00:00:00Z",
+  "contentCreated": "2013-01-01T00:00:00Z",
+  "contentCreatedEnd": "2026-06-30T00:00:00Z",
+  "origin": "Illustrative example. The Danish part of the Example Nordic Web Crawl, scored by a quality classifier, filtered at a fixed score threshold, and with overlaps with public evaluation benchmarks removed.",
+  "inLanguage": [
+    "da"
+  ],
+  "sourceType": [
+    "web"
+  ],
+  "wasDerivedFrom": [
+    "https://sourcelume.apache.org/records/examples/pipeline-nordic-web-crawl"
+  ],
+  "custodyChain": [
+    {
+      "agent": "https://example.org/",
+      "action": "scored-documents-with-quality-classifier-v2",
+      "activity": "annotated",
+      "startTime": "2026-07-20T00:00:00Z"
+    },
+    {
+      "agent": "https://example.org/",
+      "action": "kept-danish-documents-above-quality-threshold-0.6",
+      "activity": "filtered",
+      "startTime": "2026-07-25T00:00:00Z"
+    },
+    {
+      "agent": "https://example.org/",
+      "action": "removed-documents-overlapping-public-evaluation-benchmarks",
+      "activity": "decontaminated",
+      "startTime": "2026-07-28T00:00:00Z"
+    },
+    {
+      "agent": "https://example.org/",
+      "action": "published-danish-filtered-subset",
+      "activity": "published",
+      "startTime": "2026-08-01T00:00:00Z"
+    }
+  ]
+}

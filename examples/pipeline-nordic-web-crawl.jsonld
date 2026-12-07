@@ -1,0 +1,78 @@
+{
+  "@context": "https://sourcelume.apache.org/context/0.0.1/sourcelume.jsonld",
+  "id": "https://sourcelume.apache.org/records/examples/pipeline-nordic-web-crawl",
+  "type": "ProvenanceRecord",
+  "identifier": "https://example.org/datasets/nordic-web-crawl",
+  "name": "Example Nordic Web Crawl",
+  "version": "2026-06",
+  "license": "https://opendatacommons.org/licenses/by/1-0/",
+  "licenseCategory": "open-data",
+  "licenseNote": "ODC-By covers the compilation. The underlying web documents keep their own terms.",
+  "creator": [
+    {
+      "type": "schema:Organization",
+      "name": "Example Data Lab",
+      "id": "https://example.org/",
+      "role": "originator"
+    }
+  ],
+  "created": "2026-11-01T00:00:00Z",
+  "added": "2026-07-01T00:00:00Z",
+  "contentCreated": "2013-01-01T00:00:00Z",
+  "contentCreatedEnd": "2026-06-30T00:00:00Z",
+  "origin": "Illustrative example. Web pages in the Nordic languages, crawled by Example Data Lab between 2013 and 2026, deduplicated and with contact details masked.",
+  "inLanguage": [
+    "da",
+    "sv",
+    "nb",
+    "nn",
+    "is"
+  ],
+  "sourceType": [
+    "web"
+  ],
+  "complianceMeasures": [
+    {
+      "measure": "robots-txt"
+    },
+    {
+      "measure": "tdm-opt-out",
+      "note": "Pages carrying a machine-readable text-and-data-mining reservation were not collected."
+    },
+    {
+      "measure": "opt-out-registry",
+      "reference": "https://example.org/opt-out-registry",
+      "note": "Registry state of 2026-06-30."
+    },
+    {
+      "measure": "pii-masked",
+      "note": "E-mail addresses and phone numbers replaced by placeholders."
+    }
+  ],
+  "custodyChain": [
+    {
+      "agent": "https://example.org/",
+      "action": "crawled-nordic-web-pages",
+      "activity": "collected",
+      "startTime": "2013-01-01T00:00:00Z"
+    },
+    {
+      "agent": "https://example.org/",
+      "action": "removed-exact-and-near-duplicate-pages",
+      "activity": "deduplicated",
+      "startTime": "2026-07-01T00:00:00Z"
+    },
+    {
+      "agent": "https://example.org/",
+      "action": "masked-e-mail-addresses-and-phone-numbers",
+      "activity": "anonymized",
+      "startTime": "2026-07-05T00:00:00Z"
+    },
+    {
+      "agent": "https://example.org/",
+      "action": "published-nordic-web-crawl-2026-06",
+      "activity": "published",
+      "startTime": "2026-07-10T00:00:00Z"
+    }
+  ]
+}

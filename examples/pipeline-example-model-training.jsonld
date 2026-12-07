@@ -1,0 +1,43 @@
+{
+  "@context": "https://sourcelume.apache.org/context/0.0.1/sourcelume.jsonld",
+  "id": "https://sourcelume.apache.org/records/examples/pipeline-example-model-training",
+  "type": "TrainingProvenanceRecord",
+  "identifier": "https://example.org/models/example-nordic-llm-1",
+  "name": "Example Nordic LLM 1",
+  "version": "1.0",
+  "creator": [
+    {
+      "type": "schema:Organization",
+      "name": "Example Data Lab",
+      "id": "https://example.org/",
+      "role": "originator"
+    }
+  ],
+  "created": "2026-11-01T00:00:00Z",
+  "disclosure": "complete",
+  "trainingData": [
+    {
+      "dataset": "https://sourcelume.apache.org/records/examples/pipeline-nordic-web-crawl",
+      "phase": "pretraining",
+      "inLanguage": [
+        "sv",
+        "nb"
+      ],
+      "tokens": 60000000000,
+      "share": 0.6
+    },
+    {
+      "dataset": "https://sourcelume.apache.org/records/examples/pipeline-nordic-web-crawl-da-filtered",
+      "phase": "pretraining",
+      "tokens": 40000000000,
+      "share": 0.4
+    },
+    {
+      "dataset": "https://sourcelume.apache.org/records/examples/pipeline-instructions-da-translated",
+      "phase": "fine-tuning",
+      "tokens": 200000000,
+      "share": 1
+    }
+  ],
+  "note": "Illustrative example. Tokens are totals over training. Only the Swedish and Norwegian Bokmål slice of the Nordic crawl was used; the Danish data came from the filtered subset."
+}

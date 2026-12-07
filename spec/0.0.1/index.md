@@ -22,7 +22,9 @@ limitations under the License.
 Draft. Describes the two record types defined by schema/context version `0.0.1`:
 
 - `ProvenanceRecord`: the minimal viable shape for a checkable claim about one dataset's identity,
-  one or more role-tagged creators, its license, its origin, and an ordered custody chain.
+  one or more role-tagged creators, its license, its origin, and an ordered custody chain —
+  optionally with its languages, the datasets it was derived from, where its content was taken
+  from, and the compliance measures its producer states were applied.
 - `TrainingProvenanceRecord`: a model producer's claim of which datasets a model was trained on,
   referencing dataset records by IRI. See [TrainingProvenanceRecord](#trainingprovenancerecord).
 
@@ -64,8 +66,12 @@ stable `https://sourcelume.apache.org/ns#`, so term IRIs stay the same across ve
 | `contentCreated` | yes | xsd:dateTime | When the dataset's underlying documents/content were originally created (e.g. the historical date of the texts). Mirrors the `created` field commonly found in dataset datasheets. For content created over a period this is the start of the period; see `contentCreatedEnd`. |
 | `contentCreatedEnd` | no | xsd:dateTime | End of the period in which the underlying content was created. Omit for content created at a single point in time. Must not be earlier than `contentCreated`. |
 | `origin` | yes | string | Free-text description of where the dataset's underlying data came from. |
-| `custodyChain` | yes | array (min 1) | Ordered chain of custody events, earliest first. Each entry: `agent` (IRI), `action` (string, e.g. `"collected"`, `"ingested"`, `"transformed"`), `startTime` (xsd:dateTime). A single-hop dataset has exactly one entry. |
+| `custodyChain` | yes | array (min 1) | Ordered chain of custody events, earliest first. Each entry: `agent` (IRI), `action` (string, e.g. `"collected"`, `"ingested"`, `"transformed"`), `startTime` (xsd:dateTime), and optionally `activity`, the kind of step from a closed list. A single-hop dataset has exactly one entry. See [Kinds of processing steps](#kinds-of-processing-steps). |
 | `distribution` | no | array (min 1) | The files this record's claim covers — each entry names one file by `contentUrl` (IRI) and carries its SHA-256 checksum as `sha256` (64 hex characters). See [Naming the files a claim covers](#naming-the-files-a-claim-covers) below. |
+| `inLanguage` | no | array (min 1) of BCP 47 tags | The natural languages of the dataset's content. See [Languages](#languages). |
+| `wasDerivedFrom` | no | array (min 1) of IRIs | The datasets this dataset was derived from. See [Derived datasets](#derived-datasets). |
+| `sourceType` | no | array (min 1) of enum | Where the content was taken from: `web`, `document`, `audio`, `video`, `code`, `synthetic`, `human-authored`, `other`. See [Source types](#source-types). |
+| `complianceMeasures` | no | array (min 1) | Measures the producer states were applied, each with a `measure` (enum), an optional `reference` (IRI) and an optional `note`. See [Compliance measures are claims](#compliance-measures-are-claims). |
 
 ### `custodyChain` entries as a graph, not a nested tree
 
@@ -125,7 +131,7 @@ An IRI denotes exactly one record, of one type, for the whole life of that recor
 the record, not the thing the record describes: an `agent` that is the `id` of a
 `TrainingProvenanceRecord` refers to that record, not to the model itself.
 
-References between records (`custodyChain[].agent`, `trainingData[].dataset`) are by IRI alone
+References between records (`custodyChain[].agent`, `wasDerivedFrom[]`, `trainingData[].dataset`) are by IRI alone
 and resolve across record types. A Registry reports the current state of the record a reference
 names when the referencing record is read: one hop, status only, nothing stored in either record.
 
@@ -143,6 +149,103 @@ with the existing crosswalk. Only `sha256` is defined; weaker algorithms such as
 deliberately not offered. For a `ProvenanceRecord` the entries describe dataset files; for a
 `TrainingProvenanceRecord`, the model's artifacts (weights, checkpoints). Omit `distribution` when
 the record's subject has no downloadable files, or when listing them is not useful.
+
+### Languages
+
+`inLanguage` lists the natural languages of a dataset's content as BCP 47 language tags (`da`,
+`de-AT`, `zh-Hant`). It maps to `schema:inLanguage`, the property Croissant uses for the same
+purpose. Use `zxx` for content with no linguistic content (for example a source-code-only dataset)
+and `mul` when the languages are too many to list. Validation checks the shape of a tag, not that
+it is registered.
+
+A `TrainingProvenanceRecord` may name a language slice per `trainingData` entry, for a model
+trained on only some languages of a multilingual dataset; see
+[TrainingProvenanceRecord](#trainingprovenancerecord).
+
+### Derived datasets
+
+`wasDerivedFrom` lists the datasets this dataset was made from: a filtered subset, a translation,
+synthetic data generated from a corpus, a transcription. Each entry is an IRI, normally the `id` of
+another `ProvenanceRecord`; any other dataset IRI is allowed when no record exists. It maps to
+`prov:wasDerivedFrom`, which PROV-O defines as the transformation of one entity into another and
+which Croissant uses for dataset-level provenance.
+
+`wasDerivedFrom` and `custodyChain` answer different questions:
+
+- `wasDerivedFrom` says **which data went in**: the input datasets.
+- `custodyChain` says **who did what, when**: the agents and steps. A model that translated or
+  generated the data is an `agent`, and may be the `id` of a `TrainingProvenanceRecord`.
+
+A synthetic instruction set generated from a corpus therefore names the corpus in `wasDerivedFrom`
+and the generating model as the `agent` of a `generated` step. The rules for references apply
+unchanged: one hop, by IRI alone, nothing embedded, and the input dataset's record never points
+forward to the datasets derived from it. A record does not list its own `id`.
+
+### Kinds of processing steps
+
+`action` stays required free text: it says in the producer's words what happened. `activity` adds
+the kind of step from a closed list, so a consumer can find every translation, filter or
+decontamination step without parsing `action`. Omit `activity` when no single kind fits.
+
+| `activity` | The step |
+|---|---|
+| `collected` | Gathered the data from its source: a crawl, a download, a donation. |
+| `extracted` | Extracted text from documents such as PDFs, office files or HTML. |
+| `transcribed` | Produced text from audio or video. |
+| `translated` | Translated from another language, by people or a model. |
+| `generated` | Produced data with a model (synthetic data). |
+| `annotated` | Added labels, scores or judgements without removing data, e.g. a quality classifier. |
+| `filtered` | Removed items by a selection rule: quality, language, license, opt-out. |
+| `deduplicated` | Removed duplicates. |
+| `decontaminated` | Removed evaluation data, so a model trained on the result is not tested on what it has seen. |
+| `anonymized` | Masked, pseudonymised or removed personal data. |
+| `converted` | Changed the format, not the content. |
+| `aggregated` | Combined several sources into one dataset. |
+| `tokenized` | Converted the data into model tokens. |
+| `transferred` | Handed the data to another party, e.g. under an agreement. |
+| `published` | Made the data available. |
+| `other` | None of these; `action` says what. |
+
+The list names kinds of steps, not their quality: `filtered` says that a filter ran, not that it
+was a good one. Which tool, version or parameters a step used is not modelled in this version;
+`action` may say it in words.
+
+### Source types
+
+`sourceType` says at a glance where a dataset's content was taken from: `web` (crawled or scraped),
+`document` (PDFs, office files, books), `audio`, `video`, `code` (source-code repositories),
+`synthetic` (generated by a model), `human-authored` (written for the dataset, such as instructions
+or annotations), or `other`. List every type that applies. It complements the free-text `origin`,
+which stays required and carries the detail.
+
+### Compliance measures are claims
+
+`complianceMeasures` lists measures the producer states were applied to the dataset. Each entry
+has a `measure`, an optional `reference` (the registry, list, policy or tool relied on) and an
+optional `note`:
+
+| `measure` | The producer states that |
+|---|---|
+| `robots-txt` | robots.txt directives in force at collection time were respected. |
+| `tdm-opt-out` | machine-readable reservations of rights for text and data mining were honoured. |
+| `opt-out-registry` | content listed in an opt-out registry was excluded; `reference` names the registry. |
+| `blocklist` | content on a blocklist was excluded; `reference` names the list. |
+| `pii-masked` | personal data was masked or pseudonymised. |
+| `pii-removed` | items containing personal data were removed. |
+| `other` | another measure was applied; `note` says which. |
+
+An entry is a claim that a measure was applied, in the same way `license` is a claim about terms.
+It is not a statement that the dataset complies with any law, and Sourcelume does not check it.
+Where a measure was a processing step, the matching `custodyChain` entry (for example an
+`anonymized` or `filtered` step) says who applied it and when.
+
+### New terms
+
+`inLanguage` and `wasDerivedFrom` reuse `schema:inLanguage` and `prov:wasDerivedFrom`, and
+`reference` reuses `dct:references`. `activity`, `sourceType`, `complianceMeasures` and `measure`
+are Sourcelume terms, because no established vocabulary offers a closed list of these kinds:
+PROV-O models an activity as a node rather than a kind, and SPDX 3 `datasetType` describes the
+structure of the data (text, audio, tabular), not where it was taken from.
 
 ## TrainingProvenanceRecord
 
@@ -181,6 +284,7 @@ Each `trainingData` entry:
 | `phase` | no | enum | Training phase in which the dataset was used: `pretraining`, `fine-tuning` (instruction, SFT and retrieval-grounding stages), `alignment`, or `evaluation` (held-out sets the model was tested on). Omit when the producer does not distinguish phases. |
 | `tokens` | no | integer ≥ 0 | Number of tokens drawn from the dataset. |
 | `share` | no | number, 0 to 1 | Fraction of the phase's training tokens that came from this dataset. Shares are not required to add up to 1, because a record may list only some of the datasets. |
+| `inLanguage` | no | array (min 1) of BCP 47 tags | The language slice drawn from the dataset, when only some of a multilingual dataset's languages were used. `tokens` and `share` then refer to that slice. Omit when the whole dataset was used. |
 
 ### Resolving the references
 
@@ -197,6 +301,13 @@ DFM Mímir v1 from Table 10 of its technical report. It references the 12 datase
 among the `dfm-mimir-*.jsonld` examples and is marked `partial`, because the report lists 161 datasets and
 only these 12 have a record. [`examples/acme-undisclosed-model.jsonld`](../../examples/acme-undisclosed-model.jsonld)
 shows the `undisclosed` case, which needs no `trainingData`.
+
+The illustrative `pipeline-*.jsonld` examples show a multilingual pipeline end to end: a web crawl
+with languages, source type and compliance measures
+([`pipeline-nordic-web-crawl.jsonld`](../../examples/pipeline-nordic-web-crawl.jsonld)), a filtered
+and decontaminated subset derived from it, a machine-translated instruction set, and
+[`pipeline-example-model-training.jsonld`](../../examples/pipeline-example-model-training.jsonld),
+which draws only a language slice from the crawl.
 
 ## License IRI conventions
 
@@ -218,6 +329,8 @@ not permit public sharing (e.g. a data donation gated by a usage agreement), use
   version defines the record's shape, not how it gets signed.
 - **No adjudication fields.** There is no field for "verified: true/false" — Sourcelume publishes
   claims, and verification is a downstream concern for registries/auditors, not the record itself.
+  `complianceMeasures` and `activity` follow the same rule: they record what the producer states
+  was done, not whether it was done well or whether the result is lawful.
 - **No audit metadata.** `ProvenanceRecord` stays dataset-centric, and `TrainingProvenanceRecord`
   only says which datasets a model was trained on. Results of auditing a model against its data
   (e.g. a memorisation audit) are a further, later record type.
