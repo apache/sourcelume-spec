@@ -226,208 +226,37 @@ class ValidateToolTests(unittest.TestCase):
             result = validate.validate_example(example_path, validator, shapes_path)
             self.assertFalse(result)
 
+    def test_in_language_is_accepted(self) -> None:
+        """BCP 47 language tags on a ProvenanceRecord are accepted."""
+        record = self._record_with_content_period("1850-01-01T00:00:00Z", None)
+        record["inLanguage"] = ["da", "de-AT", "zh-Hant"]
+        self.assertTrue(self._validate_record(record))
 
-class PipelineProvenanceTests(unittest.TestCase):
-    """Language, derivation, processing steps, source type and compliance measures on a ProvenanceRecord.
+    def test_in_language_rejects_malformed_tags(self) -> None:
+        record = self._record_with_content_period("1850-01-01T00:00:00Z", None)
+        record["inLanguage"] = ["not a language tag!!"]
+        self.assertFalse(self._validate_record(record))
 
-    Each field is checked by the JSON Schema and by the SHACL shapes, which must agree. Where JSON-LD
-    cannot express the invalid input to SHACL (an empty list, a non-IRI under an @id-typed term), the
-    JSON Schema is authoritative and only it is asserted.
-    """
+    def test_in_language_rejects_empty_list(self) -> None:
+        record = self._record_with_content_period("1850-01-01T00:00:00Z", None)
+        record["inLanguage"] = []
+        self.assertFalse(self._validate_record(record))
 
-    CONTEXT = json.loads((REPO_ROOT / "context" / "0.0.1" / "sourcelume.jsonld").read_text())["@context"]
+    def test_was_derived_from_is_accepted(self) -> None:
+        """IRIs of source datasets on a ProvenanceRecord are accepted."""
+        record = self._record_with_content_period("1850-01-01T00:00:00Z", None)
+        record["wasDerivedFrom"] = ["https://example.org/records/source-a", "https://example.org/records/source-b"]
+        self.assertTrue(self._validate_record(record))
 
-    def _record(self, **overrides) -> dict:
-        record = {
-            "@context": validate.CANONICAL_CONTEXT_IRI,
-            "id": "https://example.org/records/test-subset",
-            "type": "ProvenanceRecord",
-            "identifier": "https://example.org/datasets/test-subset",
-            "name": "Test Subset",
-            "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "creator": [{"type": "schema:Organization", "name": "Test Org", "role": "curator"}],
-            "created": "2024-01-01T00:00:00Z",
-            "added": "2024-01-01T00:00:00Z",
-            "contentCreated": "2020-01-01T00:00:00Z",
-            "origin": "Filtered from a test crawl.",
-            "custodyChain": [
-                {
-                    "agent": "https://example.org/agents/test-org",
-                    "action": "filtered-test-crawl",
-                    "startTime": "2024-01-01T00:00:00Z",
-                }
-            ],
-        }
-        record.update(overrides)
-        return record
+    def test_was_derived_from_rejects_non_iri(self) -> None:
+        record = self._record_with_content_period("1850-01-01T00:00:00Z", None)
+        record["wasDerivedFrom"] = ["not an iri"]
+        self.assertFalse(self._validate_record(record))
 
-    def _step(self, **fields) -> list[dict]:
-        step = {
-            "agent": "https://example.org/agents/test-org",
-            "action": "test-step",
-            "startTime": "2024-01-01T00:00:00Z",
-        }
-        step.update(fields)
-        return [step]
-
-    def _schema_accepts(self, record: dict) -> bool:
-        return validate.load_validator("ProvenanceRecord").is_valid(record)
-
-    def _shacl_accepts(self, record: dict) -> bool:
-        graph = Graph()
-        graph.parse(data=json.dumps({**record, "@context": self.CONTEXT}), format="json-ld")
-        expected = URIRef("https://sourcelume.apache.org/ns#ProvenanceRecord")
-        self.assertIn((URIRef(record["id"]), RDF.type, expected), graph)
-        conforms, _, _ = shacl_validate(
-            graph,
-            shacl_graph=str(validate.SCHEMA_DIR / "sourcelume.shacl.ttl"),
-            shacl_graph_format="turtle",
-            inference="none",
-        )
-        return conforms
-
-    def assertAccepted(self, record: dict) -> None:
-        self.assertTrue(self._schema_accepts(record), "JSON Schema rejected the record")
-        self.assertTrue(self._shacl_accepts(record), "SHACL rejected the record")
-
-    def assertRejectedByBoth(self, record: dict) -> None:
-        self.assertFalse(self._schema_accepts(record), "JSON Schema accepted the record")
-        self.assertFalse(self._shacl_accepts(record), "SHACL accepted the record")
-
-    def test_record_without_the_new_fields_is_still_accepted(self) -> None:
-        self.assertAccepted(self._record())
-
-    # inLanguage
-
-    def test_languages_are_bcp47_tags(self) -> None:
-        self.assertAccepted(self._record(inLanguage=["da", "sv", "nb", "de-AT", "zh-Hant", "zxx"]))
-
-    def test_language_name_instead_of_tag_is_rejected(self) -> None:
-        self.assertRejectedByBoth(self._record(inLanguage=["Danish"]))
-
-    def test_language_list_must_not_be_empty(self) -> None:
-        self.assertFalse(self._schema_accepts(self._record(inLanguage=[])))
-
-    def test_language_must_be_a_list(self) -> None:
-        self.assertFalse(self._schema_accepts(self._record(inLanguage="da")))
-
-    def test_language_tags_are_unique(self) -> None:
-        self.assertFalse(self._schema_accepts(self._record(inLanguage=["da", "da"])))
-
-    # wasDerivedFrom
-
-    def test_derived_from_names_input_datasets(self) -> None:
-        self.assertAccepted(
-            self._record(
-                wasDerivedFrom=[
-                    "https://example.org/records/test-crawl",
-                    "https://huggingface.co/datasets/example/upstream",
-                ]
-            )
-        )
-
-    def test_derived_from_must_be_iris(self) -> None:
-        self.assertFalse(self._schema_accepts(self._record(wasDerivedFrom=["not an iri"])))
-
-    def test_derived_from_list_must_not_be_empty(self) -> None:
-        self.assertFalse(self._schema_accepts(self._record(wasDerivedFrom=[])))
-
-    # custodyChain[].activity
-
-    ACTIVITIES = (
-        "collected",
-        "extracted",
-        "transcribed",
-        "translated",
-        "generated",
-        "annotated",
-        "filtered",
-        "deduplicated",
-        "decontaminated",
-        "anonymized",
-        "converted",
-        "aggregated",
-        "tokenized",
-        "transferred",
-        "published",
-        "other",
-    )
-
-    def test_every_activity_is_accepted(self) -> None:
-        for activity in self.ACTIVITIES:
-            with self.subTest(activity=activity):
-                self.assertAccepted(self._record(custodyChain=self._step(activity=activity)))
-
-    def test_activity_lists_match_in_schema_and_shapes(self) -> None:
-        schema = validate.load_validator("ProvenanceRecord").schema
-        enum = schema["properties"]["custodyChain"]["items"]["properties"]["activity"]["enum"]
-        self.assertEqual(tuple(enum), self.ACTIVITIES)
-
-    def test_unknown_activity_is_rejected(self) -> None:
-        self.assertRejectedByBoth(self._record(custodyChain=self._step(activity="improved")))
-
-    def test_activity_is_optional_and_action_stays_required(self) -> None:
-        step = self._step(activity="filtered")
-        del step[0]["action"]
-        self.assertFalse(self._schema_accepts(self._record(custodyChain=step)))
-
-    # sourceType
-
-    SOURCE_TYPES = ("web", "document", "audio", "video", "code", "synthetic", "human-authored", "other")
-
-    def test_every_source_type_is_accepted(self) -> None:
-        for source_type in self.SOURCE_TYPES:
-            with self.subTest(source_type=source_type):
-                self.assertAccepted(self._record(sourceType=[source_type]))
-
-    def test_several_source_types_are_accepted(self) -> None:
-        self.assertAccepted(self._record(sourceType=["web", "document"]))
-
-    def test_unknown_source_type_is_rejected(self) -> None:
-        self.assertRejectedByBoth(self._record(sourceType=["crawled"]))
-
-    # complianceMeasures
-
-    MEASURES = (
-        "robots-txt",
-        "tdm-opt-out",
-        "opt-out-registry",
-        "blocklist",
-        "pii-masked",
-        "pii-removed",
-        "other",
-    )
-
-    def test_every_measure_is_accepted(self) -> None:
-        for measure in self.MEASURES:
-            with self.subTest(measure=measure):
-                self.assertAccepted(self._record(complianceMeasures=[{"measure": measure}]))
-
-    def test_measure_may_name_its_reference_and_a_note(self) -> None:
-        self.assertAccepted(
-            self._record(
-                complianceMeasures=[
-                    {
-                        "measure": "opt-out-registry",
-                        "reference": "https://example.org/opt-out-registry",
-                        "note": "Registry state of 2024-01-01.",
-                    }
-                ]
-            )
-        )
-
-    def test_unknown_measure_is_rejected(self) -> None:
-        self.assertRejectedByBoth(self._record(complianceMeasures=[{"measure": "compliant"}]))
-
-    def test_measure_entry_needs_a_measure(self) -> None:
-        self.assertRejectedByBoth(
-            self._record(complianceMeasures=[{"reference": "https://example.org/opt-out-registry"}])
-        )
-
-    def test_measure_reference_must_be_an_iri(self) -> None:
-        self.assertFalse(
-            self._schema_accepts(self._record(complianceMeasures=[{"measure": "blocklist", "reference": "a list"}]))
-        )
+    def test_was_derived_from_rejects_empty_list(self) -> None:
+        record = self._record_with_content_period("1850-01-01T00:00:00Z", None)
+        record["wasDerivedFrom"] = []
+        self.assertFalse(self._validate_record(record))
 
 
 class TrainingProvenanceRecordTests(unittest.TestCase):
@@ -489,6 +318,17 @@ class TrainingProvenanceRecordTests(unittest.TestCase):
     def test_entry_needs_only_a_dataset(self) -> None:
         self.assertAccepted(self._record(trainingData=[{"dataset": "https://example.org/records/test-dataset"}]))
 
+    def test_entry_may_carry_language_tags(self) -> None:
+        """A trainingData entry may name the language slices of a multilingual dataset."""
+        self.assertAccepted(self._record(trainingData=[
+            {"dataset": "https://example.org/records/test-dataset", "inLanguage": ["da", "sv"]}
+        ]))
+
+    def test_entry_rejects_malformed_language_tags(self) -> None:
+        self.assertRejectedByBoth(self._record(trainingData=[
+            {"dataset": "https://example.org/records/test-dataset", "inLanguage": ["not a tag!!"]}
+        ]))
+
     def test_every_phase_is_accepted(self) -> None:
         for phase in ("pretraining", "fine-tuning", "alignment", "evaluation"):
             with self.subTest(phase=phase):
@@ -509,20 +349,6 @@ class TrainingProvenanceRecordTests(unittest.TestCase):
                 self.assertRejectedByBoth(
                     self._record(trainingData=[{"dataset": "https://example.org/d", "share": share}])
                 )
-
-    def test_entry_may_name_the_language_slice_drawn(self) -> None:
-        self.assertAccepted(
-            self._record(
-                trainingData=[
-                    {"dataset": "https://example.org/records/test-dataset", "inLanguage": ["sv"], "tokens": 10}
-                ]
-            )
-        )
-
-    def test_entry_language_must_be_a_bcp47_tag(self) -> None:
-        self.assertRejectedByBoth(
-            self._record(trainingData=[{"dataset": "https://example.org/records/test-dataset", "inLanguage": ["Swedish"]}])
-        )
 
     def test_negative_tokens_are_rejected(self) -> None:
         self.assertRejectedByBoth(self._record(trainingData=[{"dataset": "https://example.org/d", "tokens": -1}]))

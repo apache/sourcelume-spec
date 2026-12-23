@@ -50,7 +50,6 @@
       "@type": "@id"
     },
     "action": "sl:action",
-    "activity": "sl:activity",
     "startTime": {
       "@id": "schema:startTime",
       "@type": "xsd:dateTime"
@@ -66,13 +65,6 @@
     "inLanguage": "schema:inLanguage",
     "wasDerivedFrom": {
       "@id": "prov:wasDerivedFrom",
-      "@type": "@id"
-    },
-    "sourceType": "sl:sourceType",
-    "complianceMeasures": "sl:complianceMeasures",
-    "measure": "sl:measure",
-    "reference": {
-      "@id": "dct:references",
       "@type": "@id"
     },
 
