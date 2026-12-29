@@ -21,6 +21,8 @@ Croissant itself borrows from schema.org.
 | `distribution[].sha256` | `sc:sha256` | Direct match — the file's SHA-256 checksum. Croissant also defines `cr:md5`; Sourcelume deliberately offers only `sha256`. |
 | `origin` | *(no direct equivalent)* | Croissant doesn't model a provenance narrative; stays Sourcelume-specific. |
 | `custodyChain` | *(no direct equivalent)* | Custody-chain modeling is Sourcelume's core addition over Croissant. |
+| `inLanguage` | `schema:inLanguage` (on `sc:Dataset`) | Direct match — the language(s) of the dataset's content. Sourcelume requires BCP 47 tags in a list. |
+| `wasDerivedFrom` | `prov:wasDerivedFrom` | Direct match. Croissant uses PROV-O as an external vocabulary for dataset lineage. |
 
 ## Open questions
 

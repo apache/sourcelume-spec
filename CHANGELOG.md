@@ -25,6 +25,10 @@ described in `VERSIONING.md`.
 
 ### Added
 
+- Optional `inLanguage` on `ProvenanceRecord` and on `trainingData` entries: BCP 47 language tags,
+  mapped to `schema:inLanguage` as in Croissant.
+- Optional `wasDerivedFrom` on `ProvenanceRecord`: the datasets a dataset was derived from, by IRI,
+  mapped to `prov:wasDerivedFrom`.
 - Optional `id` on `creator` entries (both record types): an IRI or DID identifying the
   party itself, so an attestation can match a signer to the party asserting the record. Maps to
   `@id` in the existing context — no new terms.

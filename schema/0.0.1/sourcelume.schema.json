@@ -166,6 +166,26 @@
         "additionalProperties": true
       }
     },
+    "inLanguage": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Optional. The natural languages of the dataset's content, as BCP 47 language tags (e.g. 'da', 'de-AT', 'zh-Hant'). Use 'zxx' for content with no linguistic content (e.g. source code only) and 'mul' when the languages are too many to list. Validation checks the shape of a tag, not that it is registered. Maps to schema:inLanguage, as in Croissant.",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+      }
+    },
+    "wasDerivedFrom": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Optional. The datasets this dataset was derived from: filtered, translated, generated from, transcribed or otherwise transformed. Each entry is an IRI, normally the `id` of another ProvenanceRecord; any other dataset IRI is allowed when no record exists. Says which data went in; who did the work stays in `custodyChain`. Maps to prov:wasDerivedFrom.",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
     "distribution": {
       "type": "array",
       "minItems": 1,

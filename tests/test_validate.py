@@ -226,6 +226,38 @@ class ValidateToolTests(unittest.TestCase):
             result = validate.validate_example(example_path, validator, shapes_path)
             self.assertFalse(result)
 
+    def test_in_language_is_accepted(self) -> None:
+        """BCP 47 language tags on a ProvenanceRecord are accepted."""
+        record = self._record_with_content_period("1850-01-01T00:00:00Z", None)
+        record["inLanguage"] = ["da", "de-AT", "zh-Hant"]
+        self.assertTrue(self._validate_record(record))
+
+    def test_in_language_rejects_malformed_tags(self) -> None:
+        record = self._record_with_content_period("1850-01-01T00:00:00Z", None)
+        record["inLanguage"] = ["not a language tag!!"]
+        self.assertFalse(self._validate_record(record))
+
+    def test_in_language_rejects_empty_list(self) -> None:
+        record = self._record_with_content_period("1850-01-01T00:00:00Z", None)
+        record["inLanguage"] = []
+        self.assertFalse(self._validate_record(record))
+
+    def test_was_derived_from_is_accepted(self) -> None:
+        """IRIs of source datasets on a ProvenanceRecord are accepted."""
+        record = self._record_with_content_period("1850-01-01T00:00:00Z", None)
+        record["wasDerivedFrom"] = ["https://example.org/records/source-a", "https://example.org/records/source-b"]
+        self.assertTrue(self._validate_record(record))
+
+    def test_was_derived_from_rejects_non_iri(self) -> None:
+        record = self._record_with_content_period("1850-01-01T00:00:00Z", None)
+        record["wasDerivedFrom"] = ["not an iri"]
+        self.assertFalse(self._validate_record(record))
+
+    def test_was_derived_from_rejects_empty_list(self) -> None:
+        record = self._record_with_content_period("1850-01-01T00:00:00Z", None)
+        record["wasDerivedFrom"] = []
+        self.assertFalse(self._validate_record(record))
+
 
 class TrainingProvenanceRecordTests(unittest.TestCase):
     """TrainingProvenanceRecord is checked by the JSON Schema and by the SHACL shapes, which must agree."""
@@ -285,6 +317,17 @@ class TrainingProvenanceRecordTests(unittest.TestCase):
 
     def test_entry_needs_only_a_dataset(self) -> None:
         self.assertAccepted(self._record(trainingData=[{"dataset": "https://example.org/records/test-dataset"}]))
+
+    def test_entry_may_carry_language_tags(self) -> None:
+        """A trainingData entry may name the language slices of a multilingual dataset."""
+        self.assertAccepted(self._record(trainingData=[
+            {"dataset": "https://example.org/records/test-dataset", "inLanguage": ["da", "sv"]}
+        ]))
+
+    def test_entry_rejects_malformed_language_tags(self) -> None:
+        self.assertRejectedByBoth(self._record(trainingData=[
+            {"dataset": "https://example.org/records/test-dataset", "inLanguage": ["not a tag!!"]}
+        ]))
 
     def test_every_phase_is_accepted(self) -> None:
         for phase in ("pretraining", "fine-tuning", "alignment", "evaluation"):

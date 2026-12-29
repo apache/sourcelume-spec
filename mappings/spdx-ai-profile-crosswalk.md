@@ -13,6 +13,8 @@ should reuse rather than duplicate.
 | `license` | `spdx:licenseConcluded` / `spdx:licenseDeclared` | SPDX distinguishes *declared* vs. *concluded* license — Sourcelume's single `license` field is closer to `licenseDeclared` since Sourcelume doesn't adjudicate accuracy. |
 | `creator` | `spdx:suppliedBy` / `spdx:originatedBy` | SPDX splits "who supplied this copy" from "who originated the data" as distinct relationships; Sourcelume's `creator` is an array of role-tagged parties (`originator`/`curator`/`distributor`) as of 0.0.1, which maps more directly now but still isn't a 1:1 term match. |
 | `custodyChain` | *(no direct equivalent)* | Closest SPDX concept is a `Relationship` between elements, but there's no first-class chain-of-custody event type. |
+| `inLanguage` | *(no direct equivalent)* | SPDX 3.0.1 has no language property on `DatasetPackage`. |
+| `wasDerivedFrom` | `Relationship` of type `descendantOf` / `ancestorOf` | SPDX 3.0.1 `RelationshipType` can express derivation between packages, but direction and granularity differ from PROV's `wasDerivedFrom`. |
 
 ## TrainingProvenanceRecord
 

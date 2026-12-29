@@ -5,6 +5,7 @@
     "dct": "http://purl.org/dc/terms/",
     "schema": "https://schema.org/",
     "spdx": "http://spdx.org/rdf/terms#",
+    "prov": "http://www.w3.org/ns/prov#",
     "xsd": "http://www.w3.org/2001/XMLSchema#",
 
     "id": "@id",
@@ -60,6 +61,12 @@
       "@type": "@id"
     },
     "sha256": "schema:sha256",
+
+    "inLanguage": "schema:inLanguage",
+    "wasDerivedFrom": {
+      "@id": "prov:wasDerivedFrom",
+      "@type": "@id"
+    },
 
     "trainingData": "sl:trainingData",
     "dataset": {

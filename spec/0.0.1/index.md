@@ -65,6 +65,8 @@ stable `https://sourcelume.apache.org/ns#`, so term IRIs stay the same across ve
 | `contentCreatedEnd` | no | xsd:dateTime | End of the period in which the underlying content was created. Omit for content created at a single point in time. Must not be earlier than `contentCreated`. |
 | `origin` | yes | string | Free-text description of where the dataset's underlying data came from. |
 | `custodyChain` | yes | array (min 1) | Ordered chain of custody events, earliest first. Each entry: `agent` (IRI), `action` (string, e.g. `"collected"`, `"ingested"`, `"transformed"`), `startTime` (xsd:dateTime). A single-hop dataset has exactly one entry. |
+| `inLanguage` | no | array (min 1) of BCP 47 tags | The natural languages of the dataset's content (e.g. "da", "de-AT", "zh-Hant"). Use "zxx" for content with no linguistic content and "mul" when too many to list. Maps to `schema:inLanguage`, as in Croissant. See [Languages and derivation](#languages-and-derivation) below. |
+| `wasDerivedFrom` | no | array (min 1) of IRIs | The datasets this dataset was derived from — filtered, translated, generated from, or otherwise transformed. Each entry is an IRI, normally the `id` of another ProvenanceRecord. Says which data went in; who did the work stays in `custodyChain`. Maps to `prov:wasDerivedFrom`. See [Languages and derivation](#languages-and-derivation) below. |
 | `distribution` | no | array (min 1) | The files this record's claim covers — each entry names one file by `contentUrl` (IRI) and carries its SHA-256 checksum as `sha256` (64 hex characters). See [Naming the files a claim covers](#naming-the-files-a-claim-covers) below. |
 
 ### `custodyChain` entries as a graph, not a nested tree
@@ -106,6 +108,12 @@ example, an offline audit bundle) may still choose to inline the referenced
 node's full data using standard JSON-LD node inlining, rather than a bare
 `@id` reference. This is a serialization choice available to any JSON-LD
 consumer already, and does not require any change to this schema.
+
+### Languages and derivation
+
+`inLanguage` lists the natural languages of the dataset's content as BCP 47 tags. It reuses `schema:inLanguage`, the same term Croissant uses, so a Croissant file and a Sourcelume record say the same thing the same way. Validation checks the shape of a tag, not that it is registered with IANA.
+
+`wasDerivedFrom` points to the datasets this dataset was derived from — filtered, translated, generated from, transcribed or otherwise transformed. It reuses `prov:wasDerivedFrom` from W3C PROV. Each entry is an IRI, normally the `id` of another ProvenanceRecord; any other dataset IRI is allowed when no record exists. The field says which data went in; `custodyChain` says who did what. Both follow the same reference rules: one hop, by IRI, never pointing forward.
 
 ### Identifying a creator
 

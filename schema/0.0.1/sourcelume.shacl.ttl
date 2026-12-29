@@ -3,6 +3,7 @@
 @prefix dct: <http://purl.org/dc/terms/> .
 @prefix schema: <https://schema.org/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
 
 sl:ProvenanceRecordShape
     a sh:NodeShape ;
@@ -96,6 +97,15 @@ sl:ProvenanceRecordShape
     sh:property [
         sh:path schema:distribution ;
         sh:node sl:DistributionEntryShape ;
+    ] ;
+    sh:property [
+        sh:path schema:inLanguage ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$" ;
+    ] ;
+    sh:property [
+        sh:path prov:wasDerivedFrom ;
+        sh:nodeKind sh:IRI ;
     ] .
 
 sl:TrainingProvenanceRecordShape
@@ -202,6 +212,11 @@ sl:TrainingDataEntryShape
         sh:datatype xsd:double ;
         sh:minInclusive 0 ;
         sh:maxInclusive 1 ;
+    ] ;
+    sh:property [
+        sh:path schema:inLanguage ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$" ;
     ] .
 
 sl:DistributionEntryShape
